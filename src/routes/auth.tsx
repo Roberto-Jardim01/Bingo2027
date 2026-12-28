@@ -1,11 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { pendingInvite } from "@/lib/invite";
 
@@ -105,18 +103,16 @@ function AuthPage() {
     setNotice(null);
   }
 
-  async function handleOAuth(provider: "google" | "lovable") {
+  async function handleOAuth() {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: returnUrl(),
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: returnUrl() },
     });
-    if ("error" in result && result.error) {
+    if (error) {
       toast.error("Não foi possível iniciar sessão. Tente novamente.");
       setBusy(false);
-      return;
     }
-    if ("redirected" in result && result.redirected) return;
-    await goHome();
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -174,21 +170,11 @@ function AuthPage() {
                 type="button"
                 variant="outline"
                 disabled={busy}
-                onClick={() => void handleOAuth("google")}
+                onClick={() => void handleOAuth()}
                 className="h-10 w-full gap-2.5 border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F2F2F2] hover:text-[#1F1F1F] [&_svg]:size-[18px]"
               >
                 <GoogleLogo />
                 Continuar com Google
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => void handleOAuth("lovable")}
-                className="h-10 w-full gap-2.5 px-3 text-sm font-medium [&_svg]:size-[18px]"
-              >
-                <LovableMark />
-                Continuar com Lovable
               </Button>
             </div>
             <p className="my-5 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">
