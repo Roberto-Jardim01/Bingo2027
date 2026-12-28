@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797860328241,
+      "tag": "0000_bingo_2027_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797860825829,
+      "tag": "0001_scoring_lines_and_sizes",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797861094138,
+      "tag": "0002_restrict_profile_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797862280630,
+      "tag": "0003_members_only_and_invites",
+      "breakpoints": true
+    }
+  ]
+}
