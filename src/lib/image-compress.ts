@@ -1,4 +1,4 @@
-const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_INPUT_BYTES = 25 * 1024 * 1024; // 25 MB
 
 /**
  * Compresses an image file in the browser using Canvas:
@@ -16,7 +16,7 @@ export async function compressAvatar(
     throw new Error("O ficheiro selecionado não é uma imagem válida.");
   }
   if (file.size > MAX_INPUT_BYTES) {
-    throw new Error("A imagem é demasiado grande (máximo 10 MB).");
+    throw new Error("A imagem é demasiado grande (máximo 25 MB).");
   }
 
   const bitmap = await createImageBitmap(file);
