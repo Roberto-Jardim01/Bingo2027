@@ -1,5 +1,8 @@
+const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10 MB
+
 /**
  * Compresses an image file in the browser using Canvas:
+ * - Rejects non-image files and files larger than 10 MB
  * - Center-crops to a square (best for avatars)
  * - Resizes down to maxSize x maxSize (default 512px)
  * - Encodes as WebP (or JPEG fallback) at high visual quality (0.85)
@@ -11,6 +14,9 @@ export async function compressAvatar(
 ): Promise<Blob> {
   if (!file.type.startsWith("image/")) {
     throw new Error("O ficheiro selecionado não é uma imagem válida.");
+  }
+  if (file.size > MAX_INPUT_BYTES) {
+    throw new Error("A imagem é demasiado grande (máximo 10 MB).");
   }
 
   const bitmap = await createImageBitmap(file);
