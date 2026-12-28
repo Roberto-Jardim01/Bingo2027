@@ -75,3 +75,46 @@ export async function setAdminRole(email: string, isAdmin: boolean): Promise<voi
   });
   if (error) throw new Error(error.message);
 }
+
+/** Updates the signed-in user's own profile fields. */
+export async function updateOwnProfile(
+  userId: string,
+  patch: { display_name?: string; bio?: string; emoji?: string; avatar_url?: string | null },
+): Promise<void> {
+  const { error } = await supabase
+    .from("profiles")
+    .update(patch as Record<string, unknown>)
+    .eq("id", userId);
+  if (error) throw new Error(error.message);
+}
+
+/** Uploads a compressed avatar blob to Supabase Storage and returns its public URL. */
+export async function uploadAvatar(userId: string, blob: Blob): Promise<string> {
+  const ext = blob.type === "image/webp" ? "webp" : "jpg";
+  const path = `${userId}/avatar.${ext}`;
+  const { error: uploadError } = await supabase.storage
+    .from("avatars")
+    .upload(path, blob, { upsert: true, contentType: blob.type });
+  if (uploadError) throw new Error(uploadError.message);
+
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  const url = `${data.publicUrl}?t=${Date.now()}`;
+  await updateOwnProfile(userId, { avatar_url: url });
+  return url;
+}
+
+/** Removes the signed-in user's avatar URL from their profile. */
+export async function removeAvatar(userId: string): Promise<void> {
+  await supabase.storage
+    .from("avatars")
+    .remove([`${userId}/avatar.webp`, `${userId}/avatar.jpg`]);
+  await updateOwnProfile(userId, { avatar_url: null });
+}
+
+/** Calls the delete_own_account RPC to delete the current user's account. */
+export async function deleteOwnAccount(): Promise<void> {
+  const { error } = await (supabase.rpc as unknown as (
+    fn: string,
+  ) => Promise<{ error: { message: string } | null }>)("delete_own_account");
+  if (error) throw new Error(error.message);
+}

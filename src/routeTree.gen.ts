@@ -17,6 +17,7 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedMeusBingosRouteImport } from './routes/_authenticated/meus-bingos'
 import { Route as AuthenticatedParticipantesRouteImport } from './routes/_authenticated/participantes'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedCartoesCardIdRouteImport } from './routes/_authenticated/cartoes.$cardId'
@@ -62,6 +63,11 @@ const AuthenticatedParticipantesRoute =
     path: '/participantes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ConviteTokenRoute = ConviteTokenRouteImport.update({
   id: '/convite/$token',
   path: '/convite/$token',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/historico': typeof AuthenticatedHistoricoRoute
   '/meus-bingos': typeof AuthenticatedMeusBingosRoute
   '/participantes': typeof AuthenticatedParticipantesRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/cartoes/$cardId': typeof AuthenticatedCartoesCardIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/historico': typeof AuthenticatedHistoricoRoute
   '/meus-bingos': typeof AuthenticatedMeusBingosRoute
   '/participantes': typeof AuthenticatedParticipantesRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/cartoes/$cardId': typeof AuthenticatedCartoesCardIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/_authenticated/meus-bingos': typeof AuthenticatedMeusBingosRoute
   '/_authenticated/participantes': typeof AuthenticatedParticipantesRoute
+  '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/_authenticated/cartoes/$cardId': typeof AuthenticatedCartoesCardIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/historico'
     | '/meus-bingos'
     | '/participantes'
+    | '/perfil'
     | '/convite/$token'
     | '/cartoes/$cardId'
     | '/admin/'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/historico'
     | '/meus-bingos'
     | '/participantes'
+    | '/perfil'
     | '/convite/$token'
     | '/cartoes/$cardId'
     | '/admin'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/_authenticated/historico'
     | '/_authenticated/meus-bingos'
     | '/_authenticated/participantes'
+    | '/_authenticated/perfil'
     | '/convite/$token'
     | '/_authenticated/cartoes/$cardId'
     | '/_authenticated/admin/'
@@ -233,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedParticipantesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/convite/$token': {
       id: '/convite/$token'
       path: '/convite/$token'
@@ -285,6 +304,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
   AuthenticatedMeusBingosRoute: typeof AuthenticatedMeusBingosRoute
   AuthenticatedParticipantesRoute: typeof AuthenticatedParticipantesRoute
+  AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedCartoesCardIdRoute: typeof AuthenticatedCartoesCardIdRoute
 }
 
@@ -293,6 +313,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
   AuthenticatedMeusBingosRoute: AuthenticatedMeusBingosRoute,
   AuthenticatedParticipantesRoute: AuthenticatedParticipantesRoute,
+  AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedCartoesCardIdRoute: AuthenticatedCartoesCardIdRoute,
 }
 

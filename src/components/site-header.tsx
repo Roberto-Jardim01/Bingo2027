@@ -43,6 +43,9 @@ export function SiteHeader() {
                   Gestão
                 </Link>
               )}
+              <Link to="/perfil" className={navLink}>
+                Perfil
+              </Link>
             </>
           )}
         </nav>

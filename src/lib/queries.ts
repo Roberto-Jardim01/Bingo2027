@@ -431,3 +431,76 @@ export const adminsQuery = queryOptions({
     }));
   },
 });
+
+/* ---------- profile ---------- */
+
+export interface ProfileData {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  bio: string;
+  emoji: string;
+  createdAt: string | null;
+  stats: {
+    bingos: number;
+    done: number;
+    lines: number;
+    score: number;
+    pending: number;
+  };
+  cards: MyCard[];
+}
+
+export const profileQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["profile", userId],
+    queryFn: async (): Promise<ProfileData> => {
+      const [profileResult, leaderboardResult, cardsResult, authResult] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+        supabase
+          .from("leaderboard")
+          .select("done, lines, score, pending, cards_count")
+          .eq("user_id", userId)
+          .maybeSingle(),
+        supabase
+          .from("cards")
+          .select("id, frozen, bingos(name, description, size), card_cells(status)")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
+        supabase.auth.getUser(),
+      ]);
+      fail(profileResult.error);
+      fail(cardsResult.error);
+
+      const raw = profileResult.data as Record<string, unknown> | null;
+      const cards: MyCard[] = (cardsResult.data ?? []).map((card) => {
+        const bingo = one(card.bingos);
+        return {
+          id: card.id,
+          frozen: card.frozen,
+          bingoName: bingo?.name ?? "Bingo",
+          description: bingo?.description ?? "",
+          size: bingo?.size ?? 5,
+          ...tally(card.card_cells),
+        };
+      });
+
+      const lb = leaderboardResult.data;
+      return {
+        id: userId,
+        displayName: (raw?.display_name as string) ?? "",
+        avatarUrl: (raw?.avatar_url as string | null) ?? null,
+        bio: (raw?.bio as string) ?? "",
+        emoji: (raw?.emoji as string) ?? "",
+        createdAt: authResult.data.user?.created_at ?? null,
+        stats: {
+          bingos: lb?.cards_count ?? cards.length,
+          done: lb?.done ?? cards.reduce((s, c) => s + c.done, 0),
+          lines: lb?.lines ?? 0,
+          score: lb?.score ?? 0,
+          pending: lb?.pending ?? cards.reduce((s, c) => s + c.pending, 0),
+        },
+        cards,
+      };
+    },
+  });
