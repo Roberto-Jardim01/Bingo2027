@@ -65,6 +65,14 @@ async function createBingo(draft: {
     await supabase.from("bingos").delete().eq("id", bingo.id);
     throw new Error(activitiesError.message);
   }
+  const { data: auth } = await supabase.auth.getUser();
+  if (auth.user) {
+    const { error: enrollError } = await supabase.rpc("enroll_participant", {
+      _bingo_id: bingo.id,
+      _user_id: auth.user.id,
+    });
+    if (enrollError) throw new Error(enrollError.message);
+  }
   return bingo.id;
 }
 
