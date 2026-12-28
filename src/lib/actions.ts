@@ -63,3 +63,15 @@ export async function revokeInvite(bingoId: string): Promise<void> {
   if (error) throw new Error(error.message);
   if (data.length === 0) throw new Error(DENIED);
 }
+
+/** Administrators only: promote or remove an administrator by email. */
+export async function setAdminRole(email: string, isAdmin: boolean): Promise<void> {
+  const { error } = await (supabase.rpc as unknown as (
+    fn: string,
+    args: { _email: string; _is_admin: boolean },
+  ) => Promise<{ error: { message: string } | null }>)("set_admin_role", {
+    _email: email.trim(),
+    _is_admin: isAdmin,
+  });
+  if (error) throw new Error(error.message);
+}

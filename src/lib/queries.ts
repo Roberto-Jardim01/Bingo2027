@@ -407,3 +407,27 @@ export const adminBingoQuery = (bingoId: string) =>
       };
     },
   });
+
+export interface AdminUser {
+  userId: string;
+  displayName: string;
+  email: string;
+}
+
+export const adminsQuery = queryOptions({
+  queryKey: ["admin", "admins"],
+  queryFn: async (): Promise<AdminUser[]> => {
+    const { data, error } = await (supabase.rpc as unknown as (
+      fn: string,
+    ) => Promise<{
+      data: { user_id: string; display_name: string; email: string }[] | null;
+      error: { message: string } | null;
+    }>)("list_admins");
+    fail(error);
+    return (data ?? []).map((row) => ({
+      userId: row.user_id,
+      displayName: row.display_name,
+      email: row.email,
+    }));
+  },
+});

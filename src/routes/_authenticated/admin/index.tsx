@@ -16,14 +16,16 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useCardAction } from "@/hooks/use-card-action";
 import { supabase } from "@/integrations/supabase/client";
+import { setAdminRole } from "@/lib/actions";
 import { BINGO_SIZES, parseActivities, validateBingoDraft } from "@/lib/bingo";
-import { adminBingosQuery, pendingQuery } from "@/lib/queries";
+import { adminBingosQuery, adminsQuery, pendingQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(pendingQuery),
       context.queryClient.ensureQueryData(adminBingosQuery),
+      context.queryClient.ensureQueryData(adminsQuery),
     ]),
   head: () => ({
     meta: [
@@ -164,7 +166,90 @@ function AdminPage() {
       </section>
 
       <NewBingoForm />
+
+      <ManageAdminsSection />
     </div>
+  );
+}
+
+function ManageAdminsSection() {
+  const queryClient = useQueryClient();
+  const { data: admins } = useSuspenseQuery(adminsQuery);
+  const [email, setEmail] = useState("");
+
+  const toggle = useMutation({
+    mutationFn: ({ targetEmail, isAdmin }: { targetEmail: string; isAdmin: boolean }) =>
+      setAdminRole(targetEmail, isAdmin),
+    onSuccess: async (_, vars) => {
+      await queryClient.invalidateQueries({ queryKey: ["admin", "admins"] });
+      await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+      toast.success(
+        vars.isAdmin ? "Administrador adicionado." : "Administrador removido.",
+      );
+      if (vars.isAdmin) setEmail("");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  function handleAdd(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email.trim()) return;
+    toggle.mutate({ targetEmail: email, isAdmin: true });
+  }
+
+  return (
+    <section aria-labelledby="admins-title" className="mt-12">
+      <h2 id="admins-title" className="text-2xl font-extrabold">
+        Administradores
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Adicione o administrador do próximo ano (precisa de já ter conta criada) ou remova os anteriores.
+      </p>
+
+      <ul className="mt-4 grid gap-2.5">
+        {admins.map((admin) => (
+          <li
+            key={admin.userId}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-foreground bg-card px-4 py-3"
+          >
+            <div className="min-w-0">
+              <p className="truncate font-semibold">{admin.displayName}</p>
+              <p className="truncate text-sm text-muted-foreground">{admin.email}</p>
+            </div>
+            {admins.length > 1 && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={toggle.isPending}
+                onClick={() => toggle.mutate({ targetEmail: admin.email, isAdmin: false })}
+              >
+                Remover
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <form
+        onSubmit={handleAdd}
+        className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border-2 border-foreground bg-card p-4 shadow-pop-sm"
+      >
+        <div className="grid min-w-0 flex-1 gap-1.5">
+          <Label htmlFor="admin-email">Email do novo administrador</Label>
+          <Input
+            id="admin-email"
+            type="email"
+            required
+            placeholder="amigo@exemplo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <Button type="submit" disabled={toggle.isPending} className="h-10">
+          Tornar admin
+        </Button>
+      </form>
+    </section>
   );
 }
 
